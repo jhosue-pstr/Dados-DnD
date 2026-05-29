@@ -2,6 +2,7 @@ import { Link, Routes, Route } from "react-router-dom";
 import Login from "./page/Login/Login";
 import Registro from "./page/Register/Register";
 import Inicio from "./page/Inicio/Inicio";
+import Tablero from "./page/Tablero/Tablero";
 import "./App.css";
 
 function App() {
@@ -39,6 +40,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Registro />} />
         <Route path="/inicio" element={<Inicio />} />
+        <Route path="/tablero/:id" element={<Tablero />} />
       </Routes>
     </div>
   );
