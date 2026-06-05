@@ -104,6 +104,34 @@
     0 0 12px rgba(201, 149, 94, 0.3);
 }
 
+.NavBar-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.NavBar-search-wrap .NavBar-search {
+  padding-right: 40px;
+}
+
+.NavBar-search-btn {
+  position: absolute;
+  right: 4px;
+  background: none;
+  border: none;
+  color: rgba(245, 222, 179, 0.5);
+  cursor: pointer;
+  padding: 6px 10px;
+  font-size: 0.95rem;
+  border-radius: 4px;
+  transition: 0.15s;
+}
+
+.NavBar-search-btn:hover {
+  color: #c9955e;
+  background: rgba(245, 222, 179, 0.1);
+}
+
 .NavBar-btn {
   padding: 10px 22px;
   border: 2px solid #c9955e;
@@ -247,4 +275,30 @@ a.TableroCard {
   box-shadow:
     0 1px 0 #3a1e0a,
     0 3px 6px rgba(0, 0, 0, 0.25);
+}
+
+.sin-tableros {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: rgba(245, 222, 179, 0.5);
+  font-size: 1.2rem;
+  padding: 60px 0;
+}
+
+.NavBar-icon {
+  color: #c9955e;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 8px;
+  border: 2px solid #5e3818;
+  border-radius: 6px;
+  background: rgba(245, 222, 179, 0.1);
+  transition: 0.2s;
+}
+
+.NavBar-icon:hover {
+  color: #f5deb3;
+  border-color: #c9955e;
+  background: rgba(245, 222, 179, 0.2);
+  box-shadow: 0 0 10px rgba(201, 149, 94, 0.3);
 }

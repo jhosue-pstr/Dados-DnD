@@ -463,3 +463,84 @@
   color: #f5deb3;
   flex-shrink: 0;
 }
+
+.sidebar-info {
+  color: rgba(245, 222, 179, 0.85);
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+  line-height: 1.5;
+}
+
+.sidebar-info strong {
+  color: #c9955e;
+}
+
+.loading {
+  color: #f5deb3;
+  text-align: center;
+  padding: 4rem;
+  font-size: 1.2rem;
+}
+
+.estado-select {
+  background: rgba(245, 222, 179, 0.15);
+  color: #f5deb3;
+  border: 2px solid #5e3818;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: "MedievalSharp", "Fantasy", cursive;
+  font-size: 0.9rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.estado-select:focus {
+  border-color: #c9955e;
+}
+
+.estado-select option {
+  background: #3a1e0a;
+  color: #f5deb3;
+}
+
+.codigo-display {
+  font-family: monospace;
+  font-size: 1.1rem;
+  letter-spacing: 3px;
+  color: #ffd700;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.copy-icon {
+  color: #c9955e;
+  cursor: pointer;
+  margin-left: 6px;
+  font-size: 0.85rem;
+}
+
+.copy-icon:hover {
+  color: #f5deb3;
+}
+
+.pass-status {
+  font-size: 0.9rem;
+}
+
+.pass-locked {
+  color: #ff8c00;
+}
+
+.pass-open {
+  color: #6a6;
+}
+
+.countdown {
+  color: #ffd700;
+  font-size: 0.85rem;
+}
+
+.countdown--ended {
+  color: #ff4500;
+}

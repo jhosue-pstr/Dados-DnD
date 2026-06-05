@@ -1,5 +1,7 @@
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import DiceArena, { type DiceType, type DiceArenaHandle } from "../../components/Dados/shared/DiceArena";
+import { obtenerTablero, actualizarTablero, type Tablero as TableroData } from "../../hooks/firebase/DB/tableros";
 import "./tablero.css";
 
 const participantes = ["Maestro", "Aragorn", "Legolas", "Gimli", "Gandalf"];
@@ -13,10 +15,20 @@ const diceOptions: { label: string; value: DiceType }[] = [
   { label: "D10", value: "D10" },
   { label: "D12", value: "D12" },
   { label: "D20", value: "D20" },
-  // { label: "D100", value: "D100" },
 ];
 
+function contarTiempo(fecha: string): string {
+  const diff = new Date(fecha).getTime() - Date.now();
+  if (diff <= 0) return "Ya comenzó";
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  return `${d}d ${h}h ${m}m`;
+}
+
 function Tablero() {
+  const { id } = useParams();
+  const [tablero, setTablero] = useState<TableroData | null>(null);
   const [diceType, setDiceType] = useState<DiceType>("D6");
   const [diceCount, setDiceCount] = useState(1);
   const arenaRef = useRef<DiceArenaHandle>(null);
@@ -26,6 +38,21 @@ function Tablero() {
     { dado: "D20", resultado: 1, autor: "Legolas" },
     { dado: "D8", resultado: 7, autor: "Gimli" },
   ]);
+  const [tiempo, setTiempo] = useState("");
+
+  useEffect(() => {
+    if (!id) return;
+    obtenerTablero(id).then(setTablero);
+  }, [id]);
+
+  useEffect(() => {
+    if (!tablero?.fechaJuego) return;
+    setTiempo(contarTiempo(tablero.fechaJuego));
+    const interval = setInterval(() => {
+      setTiempo(contarTiempo(tablero.fechaJuego));
+    }, 60000);
+    return () => clearInterval(interval);
+  }, [tablero?.fechaJuego]);
 
   const lanzar = useCallback(() => {
     arenaRef.current?.throwAll();
@@ -41,10 +68,19 @@ function Tablero() {
     [diceType, diceCount],
   );
 
+  async function cambiarEstado(e: React.ChangeEvent<HTMLSelectElement>) {
+    if (!id) return;
+    const nuevo = e.target.value;
+    await actualizarTablero(id, { estado: nuevo });
+    setTablero((prev) => prev ? { ...prev, estado: nuevo } : null);
+  }
+
+  if (!tablero) return <div className="tablero-page"><p className="loading">Cargando...</p></div>;
+
   return (
     <div className="tablero-page">
       <nav className="NavBar">
-        <h1 className="NavBar-title">Campaña Avernus</h1>
+        <h1 className="NavBar-title">{tablero.nome}</h1>
         <button className="NavBar-btn" onClick={() => window.history.back()}>
           Volver
         </button>
@@ -81,6 +117,44 @@ function Tablero() {
         </section>
 
         <aside className="tablero-sidebar">
+          <div className="sidebar-card">
+            <h3 className="sidebar-title">Información</h3>
+            <p className="sidebar-info"><strong>Sistema:</strong> {tablero.sistema}</p>
+            <p className="sidebar-info">
+              <strong>Estado:</strong>{" "}
+              <select className="estado-select" value={tablero.estado} onChange={cambiarEstado}>
+                <option>Activo</option>
+                <option>Pausado</option>
+                <option>Finalizado</option>
+              </select>
+            </p>
+            {tablero.fechaJuego && (
+              <p className="sidebar-info">
+                <strong>Próxima sesión:</strong>{" "}
+                {new Date(tablero.fechaJuego).toLocaleString("es-ES", {
+                  dateStyle: "short", timeStyle: "short"
+                })}<br />
+                <span className={`countdown ${tiempo === "Ya comenzó" ? "countdown--ended" : ""}`}>
+                  {tiempo}
+                </span>
+              </p>
+            )}
+            <p className="sidebar-info">
+              <strong>Código:</strong>{" "}
+              <span className="codigo-display">{tablero.codigo}</span>
+              <i className="fa-solid fa-copy copy-icon" onClick={() => navigator.clipboard.writeText(tablero.codigo)}></i>
+            </p>
+            <p className="sidebar-info">
+              <strong>Contraseña:</strong>{" "}
+              {tablero.contrasena ? (
+                <span className="pass-status pass-locked">🔒 Protegido</span>
+              ) : (
+                <span className="pass-status pass-open">🔓 Sin contraseña</span>
+              )}
+            </p>
+            <p className="sidebar-info"><strong>Descripción:</strong> {tablero.descripcion || "Sin descripción"}</p>
+          </div>
+
           <div className="sidebar-card">
             <h3 className="sidebar-title">Historial de Dados</h3>
             <div className="historial-lista">
