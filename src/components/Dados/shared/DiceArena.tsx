@@ -154,7 +154,7 @@ function PolyMesh({ geometry, faces, vals, scale = 1.15, fontSize = 0.55, double
         const q = new THREE.Quaternion().setFromUnitVectors(up, face.normal);
         const e = new THREE.Euler().setFromQuaternion(q);
         return (
-          <Text key={i} position={pos.toArray() as any} rotation={[e.x, e.y, e.z] as any} fontSize={fontSize} color="#f5deb3" anchorX="center" anchorY="middle">
+          <Text key={i} position={pos.toArray() as any} rotation={[e.x, e.y, e.z] as any} fontSize={fontSize} color="#f5deb3" anchorX="center" anchorY="middle" depthOffset={0.02}>
             {vals[i]}
           </Text>
         );
@@ -201,7 +201,7 @@ function buildConfig(diceType: Exclude<DiceType, "D100">): {
       const vals = assignValues(faces, 4);
       const upResult = buildGetResult(faces, vals);
       return {
-        mesh: <PolyMesh geometry={g} faces={faces} vals={vals} scale={1.2} fontSize={0.7} />,
+        mesh: <PolyMesh geometry={g} faces={faces} vals={vals} scale={1.35} fontSize={0.7} />,
         getResult: (q: THREE.Quaternion) => 5 - upResult(q),
         collider: "hull" as const,
       };
@@ -210,7 +210,7 @@ function buildConfig(diceType: Exclude<DiceType, "D100">): {
       return {
         mesh: <D6Mesh />,
         getResult: getD6Result,
-        collider: "cuboid" as const,
+        collider: "hull" as const,
       };
     }
     case "D8": {
@@ -218,7 +218,7 @@ function buildConfig(diceType: Exclude<DiceType, "D100">): {
       const faces = extractFaces(g);
       const vals = assignValues(faces, 8);
       return {
-        mesh: <PolyMesh geometry={g} faces={faces} vals={vals} scale={1.15} fontSize={0.55} />,
+        mesh: <PolyMesh geometry={g} faces={faces} vals={vals} scale={1.25} fontSize={0.55} />,
         getResult: buildGetResult(faces, vals),
         collider: "hull" as const,
       };
@@ -238,7 +238,7 @@ function buildConfig(diceType: Exclude<DiceType, "D100">): {
       const faces = extractFaces(g);
       const vals = assignValues(faces, 12);
       return {
-        mesh: <PolyMesh geometry={g} faces={faces} vals={vals} scale={1.15} fontSize={0.5} />,
+        mesh: <PolyMesh geometry={g} faces={faces} vals={vals} scale={1.25} fontSize={0.5} />,
         getResult: buildGetResult(faces, vals),
         collider: "hull" as const,
       };
@@ -248,7 +248,7 @@ function buildConfig(diceType: Exclude<DiceType, "D100">): {
       const faces = extractFaces(g);
       const vals = assignValues(faces, 20);
       return {
-        mesh: <PolyMesh geometry={g} faces={faces} vals={vals} scale={1.15} fontSize={0.55} />,
+        mesh: <PolyMesh geometry={g} faces={faces} vals={vals} scale={1.25} fontSize={0.55} />,
         getResult: buildGetResult(faces, vals),
         collider: "hull" as const,
       };
@@ -263,6 +263,9 @@ const DiceArena = forwardRef<DiceArenaHandle, DiceArenaProps>(
     const cbRef = useRef(onRollComplete);
     cbRef.current = onRollComplete;
     const d100Pending = useRef<Map<number, { tens?: number; ones?: number }>>(new Map());
+
+    // Limpiar funciones viejas antes de registrar las nuevas de este render
+    throwFns.current = [];
 
     useImperativeHandle(ref, () => ({
       throwAll: () => {

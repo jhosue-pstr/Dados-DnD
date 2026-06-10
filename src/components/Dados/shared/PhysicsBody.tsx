@@ -1,4 +1,4 @@
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RigidBody, RapierRigidBody } from "@react-three/rapier";
 import * as THREE from "three";
@@ -22,9 +22,17 @@ export default function PhysicsBody({
 }: PhysicsBodyProps) {
   const rb = useRef<RapierRigidBody>(null);
   const settled = useRef(true);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+    };
+  }, []);
 
   const throwDie = useCallback(() => {
     if (!rb.current) return;
+    if (settleTimer.current) clearTimeout(settleTimer.current);
     const spawnX = (Math.random() - 0.5) * 16;
     const spawnZ = (Math.random() - 0.5) * 16;
     const angle = Math.random() * Math.PI * 2;
@@ -59,7 +67,16 @@ export default function PhysicsBody({
       true,
     );
     settled.current = false;
-  }, []);
+
+    // Timeout de respaldo 5s si el dado nunca se asienta
+    settleTimer.current = setTimeout(() => {
+      if (!rb.current || settled.current) return;
+      settled.current = true;
+      const r = rb.current.rotation();
+      const q = new THREE.Quaternion(r.x, r.y, r.z, r.w);
+      onSettle(getResult(q));
+    }, 5000);
+  }, [onSettle, getResult]);
 
   if (throwRef) throwRef.current = throwDie;
   registerThrow?.(throwDie);
@@ -73,6 +90,7 @@ export default function PhysicsBody({
     if (speed < 0.08 && aspd < 0.08) {
       const t = rb.current.translation();
       if (t.y < 0.6) {
+        if (settleTimer.current) clearTimeout(settleTimer.current);
         settled.current = true;
         const r = rb.current.rotation();
         const q = new THREE.Quaternion(r.x, r.y, r.z, r.w);

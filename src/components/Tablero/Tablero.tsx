@@ -32,7 +32,6 @@ function CrearTablero({ onSubmit, onCancel }: Props) {
   const [fechaJuego, setFechaJuego] = useState("");
   const [imagen, setImagen] = useState("");
   const [codigo, setCodigo] = useState("");
-  const [usarContrasena, setUsarContrasena] = useState(false);
   const [contrasena, setContrasena] = useState("");
 
   useEffect(() => {
@@ -40,7 +39,7 @@ function CrearTablero({ onSubmit, onCancel }: Props) {
   }, []);
 
   function handleSubmit() {
-    if (!nome.trim()) return;
+    if (!nome.trim() || !fechaJuego || !contrasena.trim()) return;
     onSubmit({
       nome: nome.trim(),
       descripcion,
@@ -49,7 +48,7 @@ function CrearTablero({ onSubmit, onCancel }: Props) {
       fechaJuego,
       imagen,
       codigo,
-      contrasena: usarContrasena ? contrasena : "",
+      contrasena: contrasena.trim(),
     });
   }
 
@@ -97,6 +96,7 @@ function CrearTablero({ onSubmit, onCancel }: Props) {
           value={fechaJuego}
           min={new Date().toISOString().slice(0, 16)}
           onChange={(e) => setFechaJuego(e.target.value)}
+          required
         />
 
         <label>Imagen (URL)</label>
@@ -124,23 +124,14 @@ function CrearTablero({ onSubmit, onCancel }: Props) {
           </button>
         </div>
 
-        <label className="checkbox-label">
-          <input
-            type="checkbox"
-            checked={usarContrasena}
-            onChange={(e) => setUsarContrasena(e.target.checked)}
-          />
-          Proteger con contraseña
-        </label>
-
-        {usarContrasena && (
-          <input
-            type="text"
-            placeholder="Contraseña del tablero"
-            value={contrasena}
-            onChange={(e) => setContrasena(e.target.value)}
-          />
-        )}
+        <label>Contraseña</label>
+        <input
+          type="text"
+          placeholder="Contraseña del tablero"
+          value={contrasena}
+          onChange={(e) => setContrasena(e.target.value)}
+          required
+        />
 
         <div className="modal-actions">
           <button className="modal-btn cancelar" onClick={onCancel}>Cancelar</button>
